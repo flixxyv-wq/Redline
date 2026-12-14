@@ -25,7 +25,7 @@ button, [data-up], [data-car], [data-business], .rev-area { touch-action: manipu
 <section class="section" id="business"><div class="titlebar"><div><div class="eyebrow">MAKE MONEY WHILE YOU SLEEP</div><h2>BUILD YOUR EMPIRE</h2><div class="muted">Invest in properties and motorsport operations for automatic income.</div></div></div><div class="business-layout" id="businessGrid"></div></section>
 <section class="section" id="racing"><div class="titlebar"><div><div class="eyebrow">LIGHTS OUT · FULL THROTTLE</div><h2>STREET RACING</h2><div class="muted">Win cash prizes. Higher powered cars have better odds.</div></div></div><div class="panel"><h3>QUARTER MILE CHALLENGE</h3><p class="muted">Race against rival drivers for a chance at a cash payout. Win or lose, your race entry fee is spent.</p><div class="bigstats"><div class="panel"><small>YOUR POWER</small><strong id="raceHp">125</strong></div><div class="panel"><small>RACES WON</small><strong id="wins">0</strong></div><div class="panel"><small>WIN STREAK</small><strong id="streak">0</strong></div></div><div style="margin-top:20px"><button class="primary" id="raceBtn">ENTER RACE · £150</button><p class="muted" id="raceHint">Tune your ride before you hit the strip.</p></div></div></section>
 <section class="section" id="prestige"><div class="titlebar"><div><div class="eyebrow">NO LIMITS</div><h2>ASCEND THE RANKS</h2></div></div><div class="bigstats"><div class="panel"><small>PRESTIGE LEVEL</small><strong id="prestigeLevel">0</strong></div><div class="panel"><small>EARNINGS MULTIPLIER</small><strong id="multiplier">1×</strong></div><div class="panel"><small>LIFETIME EARNINGS</small><strong id="lifetime">£0</strong></div></div><div class="prestigebox"><span class="chip">NEW GAME PLUS</span><h2>REBUILD. DOMINATE.</h2><p>At £1,000,000, reset your cars and upgrades and earn a permanent +50% earnings multiplier for every prestige.</p><button class="primary" id="prestigeBtn">PRESTIGE · REQUIRES £1,000,000</button></div></section>
-<div class="footer">REDLINE · YOUR PROGRESS IS SAVED ON THIS DEVICE · CUSTOM 3D VEHICLES · PHOTOGRAPHY IS ILLUSTRATIVE</div>
+<div class="footer">REDLINE · YOUR PROGRESS IS SAVED ON THIS DEVICE · 3D VEHICLES BY VINISH.DEV · CC BY 4.0 · RECOLOURED</div><div class="footer"><a href="https://vinish.dev/free-3d-models/realistic-cars" target="_blank" rel="noopener">Vehicle models by vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Recoloured for REDLINE</div>
 </div></main></div>
 <nav class="mobilebar" id="mobileNav"><button class="active" data-view="garage"><i>⌂</i>GARAGE</button><button data-view="collection"><i>♛</i>CARS</button><button data-view="business"><i>▥</i>EMPIRE</button><button data-view="racing"><i>⚑</i>RACE</button><button data-view="prestige"><i>✦</i>PRESTIGE</button></nav>
 <div id="raceOverlay"><div class="racebox"><span class="eyebrow" id="raceStatus">QUARTER MILE</span><h2 id="raceResult">GET READY</h2><div class="racetrack"><div class="racecar one" id="playerCar">🏎️</div><div class="racecar two" id="rivalCar">🏎️</div></div><p id="racePrize" class="muted">The countdown begins...</p><button class="primary" id="raceClose" disabled>RACING...</button></div></div><div class="toast" id="toast"></div>
@@ -125,23 +125,7 @@ for(let side of [-1,1]){const bar=new THREE.Mesh(new THREE.BoxGeometry(5,.085,.0
 let model=null,body=[],wheels=[],spin=0,auto=true,angle=.55,desired=.55,dragging=false,startX=0,revPulse=0,paintColor=0xe33d47,paintIndex=0;
 const gltfLoader=new GLTFLoader(),draco=new DRACOLoader();draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.181.2/examples/jsm/libs/draco/');gltfLoader.setDRACOLoader(draco);
 // Only use known sample models; other tiers show their own distinct full-size photograph.
-const sources={4:'https://threejs.org/examples/models/gltf/ferrari.glb'};
-const profiles=[
-[1.85,4.1,1.52,.78,.95,0],[1.86,4.65,1.26,.62,.95,0],[1.95,4.55,1.32,.65,.9,1],[2.05,4.8,1.22,.56,.82,1],[2.05,4.65,1.15,.48,.75,0],[2.12,5.0,1.08,.43,.7,1],[2.18,5.15,1.02,.38,.65,2],[2.25,5.3,.98,.35,.58,2]];
-function customCar(index){
-const [w,l,height,cabin,hood,wing]=profiles[index],g=new THREE.Group(),paintMat=new THREE.MeshPhysicalMaterial({color:paintColor,metalness:.65,roughness:.22,clearcoat:1,clearcoatRoughness:.1}),glass=new THREE.MeshPhysicalMaterial({color:0x182635,metalness:.55,roughness:.13,clearcoat:1}),black=new THREE.MeshStandardMaterial({color:0x111216,roughness:.75}),chrome=new THREE.MeshStandardMaterial({color:0xaeb6c0,metalness:1,roughness:.25});
-function mesh(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
-function shell(sections,mat){const verts=[],idx=[];for(const [z,half,base,top] of sections){verts.push(-half,base,z,-half,top-.12,z,-half*.78,top,z,half*.78,top,z,half,top-.12,z,half,base,z)}for(let i=0;i<sections.length-1;i++)for(let j=0;j<5;j++){const a=i*6+j,b=a+6;idx.push(a,b,a+1,a+1,b,b+1)}for(let j=1;j<5;j++){idx.push(0,j,j+1);const a=(sections.length-1)*6;idx.push(a,a+j+1,a+j)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();mat.side=THREE.DoubleSide;return mesh(geo,mat,0,0,0)}
-const half=w/2,top=height*.57;
-const main=shell([[-l/2,half*.82,.32,top*.83],[-l*.39,half,.27,top],[-l*.18,half*.94,.27,top*1.04],[l*.16,half*.96,.27,top],[l*.39,half,.27,top*.85],[l/2,half*.78,.34,top*.64]],paintMat);body.push(main);
-shell([[-l*.28,half*.74,top-.05,top+.04],[-l*.12,half*.60,top-.05,height],[l*cabin*.18,half*.59,top-.05,height*.98],[l*.29*hood,half*.74,top-.05,top+.04]],glass);
-for(const x of [-1,1])for(const z of [-l*.32,l*.32]){const tire=mesh(new THREE.CylinderGeometry(.36,.36,.24,40),black,x*half,.36,z);tire.rotation.z=Math.PI/2;const rim=mesh(new THREE.CylinderGeometry(.25,.25,.25,32),chrome,x*(half+.025),.36,z);rim.rotation.z=Math.PI/2;for(let j=0;j<5;j++){const spoke=mesh(new THREE.BoxGeometry(.035,.055,.36),black,x*(half+.16),.36,z);spoke.rotation.x=j*Math.PI/5}}
-for(const x of [-1,1]){mesh(new THREE.BoxGeometry(w*.29,.085,.045),new THREE.MeshBasicMaterial({color:0xe4f4ff}),x*w*.29,top*.72,l/2+.01);mesh(new THREE.BoxGeometry(w*.28,.07,.045),new THREE.MeshBasicMaterial({color:0xff263e}),x*w*.29,top*.88,-l/2-.01);mesh(new THREE.BoxGeometry(.18,.11,.26),paintMat,x*(half+.07),top+.13,l*.08)}
-mesh(new THREE.BoxGeometry(w*.55,.14,.045),black,0,.45,l/2+.015);
-if(wing){for(const x of [-.55,.55])mesh(new THREE.BoxGeometry(.07,.28,.12),black,x,top+.12,-l*.39);mesh(new THREE.BoxGeometry(w*(wing===2?1.08:.88),.065,.30),black,0,top+.29,-l*.39)}
-if(index>=5)mesh(new THREE.BoxGeometry(w*.85,.07,.40),black,0,.26,l*.47);
-g.scale.setScalar(5.1/l);return g;
-}
+const sources=["https://models.vinish.dev/realistic-cars/hot-hatchback.glb","https://models.vinish.dev/realistic-cars/sport-sedan.glb","https://models.vinish.dev/realistic-cars/muscle-coupe.glb","https://models.vinish.dev/realistic-cars/rear-engine-sports-coupe.glb","https://models.vinish.dev/realistic-cars/grand-tourer.glb","https://models.vinish.dev/realistic-cars/electric-fastback.glb","https://models.vinish.dev/realistic-cars/luxury-limousine.glb","https://models.vinish.dev/realistic-cars/mid-engine-supercar.glb"];
 let selected=-1,request=0;
 function select(index,color,finish){
 paintColor=color;paintIndex=finish;
@@ -150,13 +134,13 @@ selected=index;const token=++request;
 if(model){scene.remove(model);model.traverse(o=>{if(o.isMesh){o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose()}});model=null;body=[];wheels=[]}
 fallback.style.display='block';fallback.classList.remove('reveal');void fallback.offsetWidth;fallback.classList.add('reveal');
 load.style.display='none';
-model=customCar(index);scene.add(model);paint(color,finish);fallback.style.display='none';wrap.classList.remove('reveal');void wrap.offsetWidth;wrap.classList.add('reveal');const url=sources[index];if(!url)return;
+const url=sources[index];if(!url)return;
 load.style.display='block';load.textContent='PREPARING SHOWROOM';
 gltfLoader.load(url,gltf=>{
 if(token!==request)return;
 if(model){scene.remove(model);body=[];}const asset=gltf.scene;const box=new THREE.Box3().setFromObject(asset),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());const factor=5.5/Math.max(size.x,size.z);
 asset.scale.setScalar(factor);asset.position.set(-center.x*factor,.025-box.min.y*factor,-center.z*factor);
-model=new THREE.Group();model.add(asset);asset.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;const n=obj.name.toLowerCase();if((n.includes('body')||n.includes('paint'))&&!Array.isArray(obj.material)){obj.material=obj.material.clone();body.push(obj)}}});
+model=new THREE.Group();model.add(asset);asset.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;const n=(obj.material?.name||'').toLowerCase();if(n.includes('paint')&&!Array.isArray(obj.material)){obj.material=obj.material.clone();body.push(obj)}}});
 scene.add(model);paint(paintColor,paintIndex);load.style.display='none';fallback.style.display='none';wrap.classList.remove('reveal');void wrap.offsetWidth;wrap.classList.add('reveal');
 },undefined,()=>{if(token===request)load.style.display='none'});
 }
